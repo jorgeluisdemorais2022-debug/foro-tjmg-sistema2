@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TJMG • Foro Regional — Sistema 2 (Final)</title>
+  <style>
+    :root {
+      --tj-blue: #0b2545;
+      --tj-blue-2: #134074;
+      --tj-gold: #c59b27;
+      --tj-gold-bg: #fbf6e6;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --line: #cfd8e3;
+      --text: #102a43;
+      --muted: #52606d;
+      --ok: #0f766e;
+      --ok-bg: #ccfbf1;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); }
+
+    .gov-bar { background: #07192f; color: #dbeafe; font-size: 12px; padding: 6px 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .gov-bar strong { color: #f6d77f; }
+
+    #loginScreen { min-height: calc(100vh - 30px); display: grid; place-items: center; padding: 18px; }
+    .login-box { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--tj-gold); border-radius: 6px; padding: 26px; box-shadow: 0 12px 30px rgba(11,37,69,.12); }
+    .login-top { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+    .brasao { width: 46px; height: 46px; border-radius: 4px; background: var(--tj-blue); border: 2px solid var(--tj-gold); color: #f6d77f; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+    .login-top h1 { margin: 0; font-size: 18px; color: var(--tj-blue); }
+    .login-top p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--tj-blue); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 4px; font-size: 13.5px; background: #fff; color: var(--text); }
+    .field { margin-bottom: 12px; }
+    .btn { padding: 9px 14px; border-radius: 4px; border: 1px solid var(--line); background: #fff; color: var(--tj-blue); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary { background: var(--tj-blue); border-color: var(--tj-blue); color: #fff; }
+    .btn-primary:hover { background: var(--tj-blue-2); }
+    .btn-gold { background: var(--tj-gold); border-color: var(--tj-gold); color: #07192f; }
+    .btn-ok { background: var(--ok-bg); border-color: #99f6e4; color: var(--ok); }
+    .btn-danger { background: var(--err-bg); border-color: #fca5a5; color: var(--err); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .full { width: 100%; }
+    .mt-8 { margin-top: 8px; }
+    .err { color: var(--err); font-size: 12.5px; min-height: 18px; margin-bottom: 8px; }
+    .cred-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    #appScreen { display: none; }
+    header { background: linear-gradient(90deg, var(--tj-blue), var(--tj-blue-2)); color: #fff; padding: 12px 22px; border-bottom: 3px solid var(--tj-gold); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .hdr-left { display: flex; align-items: center; gap: 12px; }
+    .hdr-left h1 { margin: 0; font-size: 17px; }
+    .hdr-left p { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-role { background: rgba(246,215,127,.16); border: 1px solid var(--tj-gold); color: #f6d77f; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; }
+
+    nav { background: var(--card); border-bottom: 1px solid var(--line); padding: 0 22px; display: flex; gap: 4px; overflow-x: auto; }
+    .tab { background: none; border: none; border-bottom: 3px solid transparent; padding: 12px 15px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; }
+    .tab.active { color: var(--tj-blue); border-bottom-color: var(--tj-gold); }
+
+    main { max-width: 1280px; margin: 18px auto; padding: 0 16px 44px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 16px; margin-bottom: 14px; }
+    .panel-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+    .panel-title h2 { margin: 0; font-size: 15px; color: var(--tj-blue); }
+    .role-banner { background: var(--tj-gold-bg); border: 1px solid #e5cc7a; color: #614306; border-radius: 5px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+
+    .search-bar { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr auto; gap: 8px; }
+    @media (max-width: 900px) { .search-bar { grid-template-columns: 1fr; } }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--tj-blue); border-radius: 4px; padding: 12px 14px; }
+    .stat.gold { border-left-color: var(--tj-gold); }
+    .stat .k { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .stat .v { font-size: 23px; font-weight: 800; color: var(--tj-blue); margin-top: 2px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; color: var(--tj-blue); font-size: 11.5px; text-transform: uppercase; }
+    tr:hover td { background: #fafbfd; }
+
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11.5px; font-weight: 700; background: #e0f2fe; color: #075985; }
+    .tag-gold { background: var(--tj-gold-bg); color: #785506; border: 1px solid #e5cc7a; }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); }
+    .tag-err { background: var(--err-bg); color: var(--err); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+
+    .room-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+    @media (max-width: 920px) { .room-grid { grid-template-columns: 1fr; } }
+    .video-box { background: #07192f; color: #e2e8f0; border-radius: 5px; padding: 16px; min-height: 245px; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid var(--tj-blue-2); }
+    .chat-box { border: 1px solid var(--line); border-radius: 5px; padding: 12px; background: #f8fafc; display: flex; flex-direction: column; height: 300px; }
+    .chat-msgs { flex: 1; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; font-size: 12.5px; }
+    .msg strong { color: var(--tj-blue); }
+    .chat-send { display: flex; gap: 6px; }
+
+    .backdrop { position: fixed; inset: 0; background: rgba(7,25,47,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 5px; border-top: 4px solid var(--tj-gold); max-width: 760px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px; }
+    .mov-list { list-style: none; padding: 0; margin: 10px 0 0; }
+    .mov-list li { border-left: 3px solid var(--tj-blue); padding: 6px 0 6px 12px; margin-bottom: 10px; }
+    .mov-meta { font-size: 11.5px; color: var(--muted); }
+
+    .toast { position: fixed; right: 16px; bottom: 16px; background: var(--tj-blue); border-left: 4px solid var(--tj-gold); color: #fff; padding: 10px 14px; border-radius: 4px; font-size: 13px; opacity: 0; transform: translateY(8px); transition: .2s; z-index: 90; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="gov-bar">
+    <span><strong>TRIBUNAL DE JUSTIÇA DE MINAS GERAIS</strong> • Foro Regional — Comarca de Perdizes/MG (SRE Patrocínio)</span>
+    <span>Sistema 2 • Fluxo Realista com Autorização do Juiz • Simulação Local</span>
+  </div>
+
+  <section id="loginScreen">
+    <div class="login-box">
+      <div class="login-top">
+        <div class="brasao">MG</div>
+        <div>
+          <h1>Foro Regional • MG</h1>
+          <p>Sistema 2 — Atribuições por Cargo e Autorização</p>
+        </div>
+      </div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">E-mail funcional</label>
+          <input id="loginEmail" required placeholder="jorgeluisdemorais2022@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Senha</label>
+          <input id="loginPass" type="password" required placeholder="••••••••••••" />
+        </div>
+        <div class="err" id="loginErr"></div>
+        <button class="btn btn-primary full" type="submit">Acessar o Sistema 2</button>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">
+          <button class="btn btn-sm" type="button" onclick="quickFill('jorgeluisdemorais2022@gmail.com','Forum@2026')">Juiz</button>
+          <button class="btn btn-sm" type="button" onclick="quickFill('secretaria@forum.local','Cartorio@2026')">Escrivão</button>
+          <button class="btn btn-sm" type="button" onclick="quickFill('assessor@forum.local','Gabinete@2026')">Assessor</button>
+        </div>
+      </form>
+      <div class="cred-box">
+        <strong>Contas habilitadas:</strong><br />
+        • Juiz(a): <code>jorgeluisdemorais2022@gmail.com</code> / <code>Forum@2026</code><br />
+        • Escrivão(ã) / Secretaria: <code>secretaria@forum.local</code> / <code>Cartorio@2026</code><br />
+        • Assessor(a) Jurídico: <code>assessor@forum.local</code> / <code>Gabinete@2026</code>
+      </div>
+    </div>
+  </section>
+
+  <section id="appScreen">
+    <header>
+      <div class="hdr-left">
+        <div class="brasao">MG</div>
+        <div>
+          <h1>Foro Regional de Minas Gerais — Sistema 2</h1>
+          <p id="userLine"></p>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <span class="badge-role" id="roleBadge"></span>
+        <button class="btn btn-sm" onclick="exportJson()">Exportar JSON</button>
+        <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importJson(event)" />
+        <button class="btn btn-sm btn-danger" onclick="logout()">Sair</button>
+      </div>
+    </header>
+
+    <nav>
+      <button class="tab" data-tab="autorizacoes" onclick="switchTab('autorizacoes')">Autorizações do Juiz <span id="reqBadge" class="tag tag-warn">0</span></button>
+      <button class="tab" data-tab="consulta" onclick="switchTab('consulta')">Consulta Processual</button>
+      <button class="tab" data-tab="cadastro" onclick="switchTab('cadastro')">Autuar / Editar Autos</button>
+      <button class="tab" data-tab="mandados" onclick="switchTab('mandados')">Mandados de Prisão</button>
+      <button class="tab" data-tab="audiencias" onclick="switchTab('audiencias')">Audiências (Chat & Vídeo)</button>
+      <button class="tab" data-tab="diligencias" onclick="switchTab('diligencias')">Diligências & Cartório</button>
+      <button class="tab" data-tab="documentos" onclick="switchTab('documentos')">Minutas & Atas</button>
+    </nav>
+
+    <main>
+      <div class="role-banner" id="roleBanner"></div>
+      <div class="stats" id="statsGrid"></div>
+
+      <section id="autorizacoes" class="view">
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Fila de Autorizações do Juiz</h2>
+            <span class="tag tag-gold">Controle de Alçada</span>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Data</th><th>Solicitante</th><th>Tipo de Pedido</th><th>CNJ / Alvo</th><th>Motivo</th><th>Status</th><th>Decisão</th></tr></thead>
+              <tbody id="reqTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="consulta" class="view">
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Consulta Unificada — Foro Regional / MG</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="addBatchDemo()">+10 Processos Demo</button>
+              <button class="btn btn-sm" onclick="restoreDemo()">Restaurar 24 Autos</button>
+            </div>
+          </div>
+          <div class="search-bar">
+            <input id="fQuery" placeholder="Pesquisar por CNJ, partes, classe..." />
+            <select id="fArea">
+              <option value="">Todas as áreas</option>
+              <option>Cível</option><option>Criminal</option><option>Família</option><option>Fazenda Pública</option>
+            </select>
+            <select id="fFase">
+              <option value="">Todas as situações</option>
+              <option>Concluso para Despacho</option><option>Concluso para Sentença</option><option>Aguardando Cumprimento</option><option>Assinado / Publicado</option>
+            </select>
+            <select id="fSigilo">
+              <option value="">Público e Sigiloso</option><option value="Sim">Segredo de Justiça</option><option value="Não">Público</option>
+            </select>
+            <button class="btn" type="button" onclick="clearFilters()">Limpar</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>CNJ</th><th>Área / Classe</th><th>Partes</th><th>Prioridade</th><th>Sigilo</th><th>Situação</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="autosTable"></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="pagerInfo"></span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="changePage(-1)">Anterior</button>
+              <button class="btn btn-sm" onclick="changePage(1)">Próxima</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cadastro" class="view">
+        <div class="panel">
+          <div class="panel-title">
+            <h2 id="formTitle">Autuar / Atualizar Dados dos Autos</h2>
+            <button class="btn btn-sm" type="button" onclick="fillDemoCase()">Gerar CNJ de teste</button>
+          </div>
+          <form id="caseForm" class="form-grid">
+            <input type="hidden" id="editId" />
+            <div class="field"><label>Número CNJ *</label><input id="cCnj" required placeholder="5001234-56.2026.8.13.0499" /></div>
+            <div class="field"><label>Área</label><select id="cArea"><option>Cível</option><option>Criminal</option><option>Família</option><option>Fazenda Pública</option></select></div>
+            <div class="field"><label>Classe Judicial *</label><select id="cClasse"><option>Ação Penal</option><option>Procedimento Comum Cível</option><option>Mandado de Segurança</option><option>Alimentos / Guarda</option><option>Execução Fiscal</option><option>Inventário e Partilha</option></select></div>
+            <div class="field"><label>Partes *</label><input id="cPartes" required placeholder="Autor x Réu" /></div>
+            <div class="field"><label>Prioridade</label><select id="cPrioridade"><option>Normal</option><option>Urgência / Liminar</option><option>Réu Preso</option><option>Idoso / Saúde</option></select></div>
+            <div class="field"><label>Situação</label><select id="cFase"><option>Concluso para Despacho</option><option>Concluso para Sentença</option><option>Aguardando Cumprimento</option><option>Assinado / Publicado</option></select></div>
+            <div class="field"><label>Sigilo</label><select id="cSigilo"><option value="Não">Público</option><option value="Sim">Segredo de Justiça</option></select></div>
+            <div class="field" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="submit">Salvar nos Autos</button>
+              <button class="btn" type="button" onclick="resetCaseForm()">Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="mandados" class="view">
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Mandados de Prisão</h2>
+            <span class="tag tag-err">Assinatura Exclusiva do Juiz</span>
+          </div>
+          <form id="warrantForm" class="form-grid">
+            <input type="hidden" id="wId" />
+            <div class="field"><label>CNJ *</label><input id="wCnj" required placeholder="5000101-11.2026.8.13.0499" /></div>
+            <div class="field"><label>Custodiado / Requerido *</label><input id="wPessoa" required placeholder="Nome completo" /></div>
+            <div class="field"><label>Modalidade</label><select id="wTipo"><option>Preventiva</option><option>Temporária</option><option>Execução de Pena</option><option>Civil (Alimentos)</option></select></div>
+            <div class="field"><label>Status</label><select id="wStatus"><option>Aguardando Assinatura</option><option>Assinado / Em Aberto</option><option>Cumprido</option><option>Revogado</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><label>Observações</label><textarea id="wObs" rows="2" placeholder="Unidade prisional, comarca ou fundamento..."></textarea></div>
+            <div class="field" style="grid-column:1/-1;display:flex;gap:8px;">
+              <button class="btn btn-primary" type="submit" id="wSaveBtn">Salvar / Solicitar Mandado</button>
+              <button class="btn" type="button" onclick="resetWarrant()">Limpar</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h2>Mandados Cadastrados</h2></div>
+          <div class="tbl-wrap"><table><thead><tr><th>CNJ</th><th>Custodiado</th><th>Tipo</th><th>Status</th><th>Ações</th></tr></thead><tbody id="warrantsTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="audiencias" class="view">
+        <div class="panel">
+          <div class="panel-title">
+            <h2>Agendar / Editar Audiência</h2>
+            <select id="audFilter" style="width:auto;" onchange="renderAudiencias()">
+              <option value="">Todas</option><option value="Em andamento">Em andamento</option><option value="Feita">Feita</option>
+              <option value="Agendada">Agendada</option><option value="Via chat">Via chat</option><option value="Videochamada">Videochamada</option>
+            </select>
+          </div>
+          <form id="audForm" class="form-grid">
+            <input type="hidden" id="aId" />
+            <div class="field"><label>CNJ *</label><input id="aCnj" required placeholder="5000101-11.2026.8.13.0499" /></div>
+            <div class="field"><label>Data e Hora *</label><input id="aData" required placeholder="18/12/2026 15:00" /></div>
+            <div class="field"><label>Modalidade</label><select id="aModo"><option>Videochamada</option><option>Via chat</option><option>Presencial</option></select></div>
+            <div class="field"><label>Status</label><select id="aStatus"><option>Em andamento</option><option>Feita</option><option>Agendada</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><label>Link externo (Meet/Zoom/Teams)</label><input id="aLink" placeholder="https://meet.google.com/..." /></div>
+            <div class="field" style="grid-column:1/-1;display:flex;gap:8px;"><button class="btn btn-primary" type="submit">Salvar Audiência</button><button class="btn" type="button" onclick="resetAud()">Limpar</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><h2>Pauta de Audiências</h2></div>
+          <div class="tbl-wrap"><table><thead><tr><th>CNJ</th><th>Data/Hora</th><th>Modalidade</th><th>Status</th><th>Ações</th></tr></thead><tbody id="audTable"></tbody></table></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <h2 id="roomTitle">Sala de Audiência</h2>
+            <span class="tag tag-gold" id="roomBadge">Selecione uma audiência</span>
+          </div>
+          <div class="room-grid">
+            <div class="video-box">
+              <div>
+                <div class="tag tag-ok" id="callState">Videochamada: Desconectada</div>
+                <h3 style="margin:10px 0 6px;color:#fff;" id="roomCnj">-</h3>
+                <p style="margin:0;font-size:12.5px;color:#cbd5e1;" id="roomLinkText">Sem link externo.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                <button class="btn btn-gold btn-sm" type="button" onclick="toggleCall()">Iniciar / Encerrar Vídeo</button>
+                <button class="btn btn-sm" type="button" onclick="openExternalLink()">Abrir Link</button>
+                <button class="btn btn-sm" type="button" onclick="markAudDone()">Marcar Feita</button>
+                <button class="btn btn-sm" type="button" onclick="generateAtaFromRoom()">Gerar Ata</button>
+              </div>
+            </div>
+            <div class="chat-box">
+              <div class="chat-msgs" id="chatMsgs"></div>
+              <form class="chat-send" onsubmit="sendChat(event)">
+                <input id="chatInput" placeholder="Registrar fala/manifestação no chat..." />
+                <button class="btn btn-primary btn-sm" type="submit">Enviar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="diligencias" class="view">
+        <div class="panel">
+          <div class="panel-title"><h2>Nova Diligência / Oficial de Justiça</h2></div>
+          <form id="dilForm" class="form-grid">
+            <div class="field"><label>CNJ *</label><input id="dCnj" required placeholder="5000101-11.2026.8.13.0499" /></div>
+            <div class="field"><label>Tipo *</label><select id="dTipo"><option>Citação</option><option>Intimação</option><option>Busca e Apreensão</option><option>Condução Coercitiva</option></select></div>
+            <div class="field"><label>Oficial *</label><input id="dOficial" required placeholder="Oficial Plantonista" /></div>
+            <div class="field"><label>Status</label><select id="dStatus"><option>Em diligência</option><option>Cumprida</option><option>Devolvida</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><button class="btn btn-primary" type="submit">Registrar Diligência</button></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h2>Diligências</h2></div>
+          <div class="tbl-wrap"><table><thead><tr><th>CNJ</th><th>Tipo</th><th>Oficial</th><th>Status</th><th>Ação</th></tr></thead><tbody id="dilTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="documentos" class="view">
+        <div class="panel">
+          <div class="panel-title"><h2>Minutas, Certidões e Atas</h2></div>
+          <form id="docForm" class="form-grid">
+            <div class="field"><label>CNJ *</label><input id="docCnj" required placeholder="5000101-11.2026.8.13.0499" /></div>
+            <div class="field"><label>Tipo</label><select id="docTipo"><option>Minuta de Sentença</option><option>Minuta de Despacho</option><option>Certidão Cartorária</option><option>Ata de Audiência</option></select></div>
+            <div class="field" style="grid-column:1/-1;"><label>Texto *</label><textarea id="docTexto" rows="6" required placeholder="Redija a minuta, certidão ou ata..."></textarea></div>
+            <div class="field" style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" type="submit">Salvar Documento</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h2>Documentos Lavrados</h2></div>
+          <div class="tbl-wrap"><table><thead><tr><th>CNJ</th><th>Tipo</th><th>Autor / Assinatura</th><th>Ações</th></tr></thead><tbody id="docTable"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div class="backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="panel-title"><h2 id="modalTitle">Detalhes</h2><button class="btn btn-sm" onclick="closeModal()">Fechar</button></div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const USERS = [
+      { email: 'jorgeluisdemorais2022@gmail.com', pass: 'Forum@2026', name: 'Jorge Luis de Morais', role: 'Juiz(a) de Direito', key: 'juiz', home: 'autorizacoes' },
+      { email: 'secretaria@forum.local', pass: 'Cartorio@2026', name: 'Ana Paula Costa', role: 'Escrivão(ã) / Secretaria', key: 'escrivao', home: 'diligencias' },
+      { email: 'assessor@forum.local', pass: 'Gabinete@2026', name: 'Lucas Ferreira', role: 'Assessor(a) Jurídico', key: 'assessor', home: 'documentos' }
+    ];
+
+    const DB_KEY = 'tjmg_foro_sistema2_v1';
+
+    function buildSeed() {
+      const areas = ['Cível', 'Criminal', 'Família', 'Fazenda Pública'];
+      const classes = {
+        Cível: ['Procedimento Comum Cível', 'Mandado de Segurança', 'Inventário e Partilha'],
+        Criminal: ['Ação Penal', 'Execução Penal', 'Medidas Protetivas'],
+        Família: ['Alimentos / Guarda', 'Divórcio Litigioso', 'Curatela'],
+        'Fazenda Pública': ['Execução Fiscal', 'Ação Anulatória', 'Saúde Pública']
+      };
+      const fases = ['Concluso para Despacho', 'Concluso para Sentença', 'Aguardando Cumprimento', 'Assinado / Publicado'];
+      const priors = ['Normal', 'Urgência / Liminar', 'Réu Preso', 'Idoso / Saúde'];
+      const nomes = ['Antônio Carlos Souza', 'Maria Helena Silva', 'João Pedro Oliveira', 'Fernanda Alves', 'Carlos Eduardo Costa', 'Patrícia Mendes', 'Rafael Henrique', 'Camila Rocha', 'Marcos Vinícius', 'Juliana Carvalho', 'Eduardo Martins', 'Beatriz Lima'];
+
+      const autos = Array.from({ length: 24 }, (_, i) => {
+        const area = areas[i % areas.length];
+        const classe = classes[area][i % classes[area].length];
+        const p1 = nomes[i % nomes.length];
+        const p2 = area === 'Criminal' ? 'Ministério Público de MG' : 'Estado de Minas Gerais / Réu';
+        const cnj = `500${String(1000 + i * 37).padStart(4, '0')}-${String(10 + (i % 89)).padStart(2, '0')}.2026.8.13.0499`;
+        const fase = fases[i % fases.length];
+        return {
+          id: 'p_' + (i + 1), cnj, area, classe, partes: `${p1} x ${p2}`,
+          prioridade: priors[i % priors.length], fase, sigilo: i % 3 === 0 ? 'Sim' : 'Não',
+          assinatura: fase === 'Assinado / Publicado' ? 'Jorge Luis de Morais' : '',
+          movs: [{ at: '17/12/2026 18:00', autor: 'Escrivão(ã) / Secretaria', texto: `Autos distribuídos (${area} • ${classe}).` }]
+        };
+      });
+
+      const warrants = Array.from({ length: 8 }, (_, i) => ({
+        id: 'w_' + (i + 1), cnj: autos[i].cnj, pessoa: nomes[(i * 2) % nomes.length],
+        tipo: ['Preventiva', 'Temporária', 'Execução de Pena', 'Civil (Alimentos)'][i % 4],
+        status: i < 2 ? 'Aguardando Assinatura' : (i < 6 ? 'Assinado / Em Aberto' : 'Cumprido'),
+        obs: 'Comarca de Perdizes / SRE Patrocínio.'
+      }));
+
+      const audiencias = Array.from({ length: 12 }, (_, i) => ({
+        id: 'a_' + (i + 1), cnj: autos[i].cnj,
+        data: `${String(15 + (i % 6)).padStart(2, '0')}/12/2026 ${String(9 + (i % 9)).padStart(2, '0')}:00`,
+        modo: ['Videochamada', 'Via chat', 'Presencial'][i % 3],
+        status: i < 3 ? 'Em andamento' : (i < 7 ? 'Feita' : 'Agendada'),
+        link: i % 2 === 0 ? 'https://meet.google.com/new' : '',
+        callActive: i === 0,
+        chat: [{ autor: 'Secretaria', texto: `Sala preparada para o CNJ ${autos[i].cnj}.` }]
+      }));
+
+      const diligencias = [
+        { id: 'd1', cnj: autos[0].cnj, tipo: 'Condução Coercitiva', oficial: 'Oficial R. Campos', status: 'Em diligência' },
+        { id: 'd2', cnj: autos[1].cnj, tipo: 'Intimação', oficial: 'Oficial M. Duarte', status: 'Cumprida' },
+        { id: 'd3', cnj: autos[4].cnj, tipo: 'Busca e Apreensão', oficial: 'Oficial T. Ribeiro', status: 'Em diligência' }
+      ];
+
+      const docs = [
+        { id: 'doc1', cnj: autos[0].cnj, tipo: 'Minuta de Despacho', autor: 'Lucas Ferreira (Assessor)', status: 'Aguardando Juiz', texto: 'Minuta para apreciação de liminar.' },
+        { id: 'doc2', cnj: autos[3].cnj, tipo: 'Certidão Cartorária', autor: 'Ana Paula Costa (Escrivão)', status: 'Assinado Cartório', texto: 'Certifico a juntada regular dos autos.' }
+      ];
+
+      const requests = [
+        { id: 'r1', at: '17/12/2026 19:15', by: 'Ana Paula Costa (Escrivão)', action: 'EXCLUIR_AUTO', targetId: autos[23].id, targetLabel: autos[23].cnj, reason: 'Cadastro duplicado identificado na conferência.', status: 'Pendente' },
+        { id: 'r2', at: '17/12/2026 20:05', by: 'Lucas Ferreira (Assessor)', action: 'ASSINAR_MANDADO', targetId: warrants[0].id, targetLabel: `${warrants[0].cnj} • ${warrants[0].pessoa}`, reason: 'Risco de fuga apontado em minuta.', status: 'Pendente' }
+      ];
+
+      return { autos, warrants, audiencias, diligencias, docs, requests };
+    }
+
+    let activeUser = null;
+    let db = loadDb();
+    let page = 1;
+    const PAGE_SIZE = 10;
+    let selectedAudId = db.audiencias[0]?.id || null;
+
+    function loadDb() {
+      try { const raw = localStorage.getItem(DB_KEY); return raw ? JSON.parse(raw) : buildSeed(); }
+      catch { return buildSeed(); }
+    }
+    function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); renderAll(); }
+    function nowBr() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+    function notify(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(notify._t); notify._t = setTimeout(() => el.classList.remove('show'), 2600); }
+    function isJudge() { return activeUser && activeUser.key === 'juiz'; }
+    function isClerk() { return activeUser && activeUser.key === 'escrivao'; }
+
+    function quickFill(email, pass) { document.getElementById('loginEmail').value = email; document.getElementById('loginPass').value = pass; document.getElementById('loginErr').textContent = ''; }
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      const found = USERS.find(u => u.email === email && u.pass === pass);
+      if (!found) { document.getElementById('loginErr').textContent = 'Acesso negado: confira e-mail e senha.'; return; }
+      sessionStorage.setItem('tjmg_s2_session', JSON.stringify(found));
+      enterApp(found);
+    });
+
+    function enterApp(user) {
+      activeUser = user;
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appScreen').style.display = 'block';
+      document.getElementById('userLine').textContent = `${user.name} • SRE Patrocínio / MG`;
+      document.getElementById('roleBadge').textContent = user.role;
+      switchTab(user.home);
+      renderAll();
+    }
+    function logout() { activeUser = null; sessionStorage.removeItem('tjmg_s2_session'); document.getElementById('appScreen').style.display = 'none'; document.getElementById('loginScreen').style.display = 'grid'; document.getElementById('loginForm').reset(); }
+    function switchTab(id) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id)); document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id)); }
+
+    function renderRoleBanner() {
+      const msgs = {
+        juiz: '<strong>Bancada do Juiz(a):</strong> você assina decisões, sentenças e mandados de prisão diretamente, altera sigilo, exclui autos e aprova ou indefere pedidos de Escrivania e Assessoria.',
+        escrivao: '<strong>Bancada da Escrivania / Secretaria:</strong> você autua, movimenta diligências e assina certidões. Exclusão de autos, alteração de sigilo e assinatura de mandados exigem autorização do Juiz.',
+        assessor: '<strong>Bancada da Assessoria:</strong> você elabora minutas, apoia audiências e envia pedidos de decisão, sigilo ou mandado para autorização do Juiz.'
+      };
+      document.getElementById('roleBanner').innerHTML = msgs[activeUser.key] || '';
+      document.getElementById('wSaveBtn').textContent = isJudge() ? 'Salvar Mandado' : 'Solicitar Mandado ao Juiz';
+    }
+
+    function createRequest(action, targetId, targetLabel, reason) {
+      db.requests.unshift({
+        id: 'r_' + Date.now(), at: nowBr(), by: `${activeUser.name} (${activeUser.role})`,
+        action, targetId, targetLabel, reason: reason || 'Solicitação funcional registrada.', status: 'Pendente'
+      });
+      saveDb();
+      notify('Pedido enviado para a fila de Autorizações do Juiz.');
+    }
+
+    function renderRequests() {
+      const pending = db.requests.filter(r => r.status === 'Pendente').length;
+      document.getElementById('reqBadge').textContent = pending;
+      document.getElementById('reqTable').innerHTML = db.requests.map(r => `
+        <tr>
+          <td>${r.at}</td><td>${r.by}</td><td><span class="tag tag-warn">${r.action}</span></td>
+          <td><strong>${r.targetLabel}</strong></td><td>${r.reason}</td>
+          <td><span class="tag ${r.status==='Autorizado'?'tag-ok':(r.status==='Indeferido'?'tag-err':'tag-gold')}">${r.status}</span></td>
+          <td style="white-space:nowrap;">
+            ${(isJudge() && r.status === 'Pendente') ? `
+              <button class="btn btn-sm btn-ok" onclick="decideReq('${r.id}',true)">Autorizar</button>
+              <button class="btn btn-sm btn-danger" onclick="decideReq('${r.id}',false)">Indeferir</button>
+            ` : '<small style="color:var(--muted)">Aguardando / Concluído</small>'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">Nenhuma solicitação.</td></tr>';
+    }
+
+    function decideReq(id, approved) {
+      if (!isJudge()) return notify('Apenas o Juiz pode autorizar.');
+      const r = db.requests.find(x => x.id === id); if (!r) return;
+      if (!approved) { r.status = 'Indeferido'; saveDb(); return notify('Pedido indeferido.'); }
+
+      if (r.action === 'EXCLUIR_AUTO') {
+        db.autos = db.autos.filter(a => a.id !== r.targetId);
+      } else if (r.action === 'ASSINAR_AUTO') {
+        const a = db.autos.find(x => x.id === r.targetId);
+        if (a) { a.assinatura = activeUser.name; a.fase = 'Assinado / Publicado'; a.movs.unshift({ at: nowBr(), autor: activeUser.name, texto: `Autorizado e assinado (pedido de ${r.by}).` }); }
+      } else if (r.action === 'ALTERAR_SIGILO') {
+        const a = db.autos.find(x => x.id === r.targetId);
+        if (a) { a.sigilo = a.sigilo === 'Sim' ? 'Não' : 'Sim'; a.movs.unshift({ at: nowBr(), autor: activeUser.name, texto: `Sigilo alterado via autorização para ${a.sigilo === 'Sim' ? 'Segredo de Justiça' : 'Público'}.` }); }
+      } else if (r.action === 'ASSINAR_MANDADO') {
+        const w = db.warrants.find(x => x.id === r.targetId);
+        if (w) w.status = 'Assinado / Em Aberto';
+      }
+      r.status = 'Autorizado';
+      saveDb();
+      notify('Pedido autorizado e executado.');
+    }
+
+    function renderStats() {
+      const pending = db.requests.filter(r => r.status === 'Pendente').length;
+      const mandados = db.warrants.filter(w => w.status !== 'Cumprido' && w.status !== 'Revogado').length;
+      const audAnd = db.audiencias.filter(a => a.status === 'Em andamento').length;
+      const audFeitas = db.audiencias.filter(a => a.status === 'Feita').length;
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat gold"><div class="k">Autorizações Pendentes</div><div class="v">${pending}</div></div>
+        <div class="stat"><div class="k">Autos</div><div class="v">${db.autos.length}</div></div>
+        <div class="stat gold"><div class="k">Mandados Ativos</div><div class="v">${mandados}</div></div>
+        <div class="stat"><div class="k">Aud. Andamento</div><div class="v">${audAnd}</div></div>
+        <div class="stat gold"><div class="k">Aud. Feitas</div><div class="v">${audFeitas}</div></div>
+      `;
+    }
+
+    function filteredAutos() {
+      const q = (document.getElementById('fQuery').value || '').toLowerCase();
+      const area = document.getElementById('fArea').value, fase = document.getElementById('fFase').value, sig = document.getElementById('fSigilo').value;
+      return db.autos.filter(a => (!q || `${a.cnj} ${a.area} ${a.classe} ${a.partes}`.toLowerCase().includes(q)) && (!area || a.area === area) && (!fase || a.fase === fase) && (!sig || a.sigilo === sig));
+    }
+
+    function renderAutos() {
+      const list = filteredAutos(), totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (page > totalPages) page = totalPages;
+      const slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      const judge = isJudge();
+      document.getElementById('autosTable').innerHTML = slice.map(a => `
+        <tr>
+          <td><strong>${a.cnj}</strong></td>
+          <td><span class="tag">${a.area}</span><br><small style="color:var(--muted)">${a.classe}</small></td>
+          <td>${a.partes}</td><td><span class="tag tag-warn">${a.prioridade}</span></td>
+          <td>${a.sigilo === 'Sim' ? '<span class="tag tag-gold">Sigiloso</span>' : '<span class="tag">Público</span>'}</td>
+          <td><span class="tag ${a.assinatura ? 'tag-ok' : ''}">${a.fase}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" onclick="openAutos('${a.id}')">Autos</button>
+            <button class="btn btn-sm ${judge?'btn-gold':''}" onclick="actSignAuto('${a.id}')">${judge?'Assinar':'Pedir Assinatura'}</button>
+            <button class="btn btn-sm" onclick="actSigiloAuto('${a.id}')">${judge?'Sigilo':'Pedir Sigilo'}</button>
+            <button class="btn btn-sm" onclick="editAutos('${a.id}')">Editar</button>
+            <button class="btn btn-sm btn-danger" onclick="actDeleteAuto('${a.id}')">${judge?'Excluir':'Pedir Exclusão'}</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">Nenhum processo.</td></tr>';
+      document.getElementById('pagerInfo').textContent = `Mostrando ${slice.length} de ${list.length} • Página ${page} de ${totalPages}`;
+    }
+    function changePage(d){const t=Math.max(1,Math.ceil(filteredAutos().length/PAGE_SIZE));page=Math.min(t,Math.max(1,page+d));renderAutos();}
+
+    function actSignAuto(id) {
+      const a = db.autos.find(x => x.id === id); if (!a) return;
+      if (isJudge()) { a.assinatura = activeUser.name; a.fase = 'Assinado / Publicado'; a.movs.unshift({ at: nowBr(), autor: activeUser.name, texto: 'Assinado diretamente pelo Juiz.' }); saveDb(); notify('Assinado.'); }
+      else { const r = prompt('Motivo do pedido de assinatura ao Juiz:'); if (r === null) return; createRequest('ASSINAR_AUTO', a.id, a.cnj, r || 'Minuta pronta para assinatura.'); }
+    }
+    function actSigiloAuto(id) {
+      const a = db.autos.find(x => x.id === id); if (!a) return;
+      if (isJudge()) { a.sigilo = a.sigilo === 'Sim' ? 'Não' : 'Sim'; a.movs.unshift({ at: nowBr(), autor: activeUser.name, texto: `Sigilo alterado para ${a.sigilo === 'Sim' ? 'Segredo de Justiça' : 'Público'}.` }); saveDb(); notify('Sigilo alterado.'); }
+      else { const r = prompt('Motivo para alterar o sigilo:'); if (r === null) return; createRequest('ALTERAR_SIGILO', a.id, a.cnj, r || 'Alteração de sigilo solicitada.'); }
+    }
+    function actDeleteAuto(id) {
+      const a = db.autos.find(x => x.id === id); if (!a) return;
+      if (isJudge()) { if (!confirm(`Excluir ${a.cnj}?`)) return; db.autos = db.autos.filter(x => x.id !== id); saveDb(); notify('Excluído.'); }
+      else { const r = prompt('Justificativa para solicitar exclusão ao Juiz:'); if (r === null) return; createRequest('EXCLUIR_AUTO', a.id, a.cnj, r || 'Solicitação de exclusão.'); }
+    }
+
+    function editAutos(id){const a=db.autos.find(x=>x.id===id);if(!a)return;document.getElementById('editId').value=a.id;document.getElementById('cCnj').value=a.cnj;document.getElementById('cArea').value=a.area;document.getElementById('cClasse').value=a.classe;document.getElementById('cPartes').value=a.partes;document.getElementById('cPrioridade').value=a.prioridade;document.getElementById('cFase').value=a.fase;document.getElementById('cSigilo').value=a.sigilo;document.getElementById('formTitle').textContent=`Editando • ${a.cnj}`;switchTab('cadastro');}
+    function resetCaseForm(){document.getElementById('caseForm').reset();document.getElementById('editId').value='';document.getElementById('formTitle').textContent='Autuar / Atualizar Dados dos Autos';}
+    function fillDemoCase(){const n=Math.floor(1000+Math.random()*8999);document.getElementById('cCnj').value=`500${n}-12.2026.8.13.0499`;document.getElementById('cPartes').value='Autor Teste x Réu Teste';}
+    function clearFilters(){document.getElementById('fQuery').value='';document.getElementById('fArea').value='';document.getElementById('fFase').value='';document.getElementById('fSigilo').value='';page=1;renderAutos();}
+
+    document.getElementById('caseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const data = { cnj: document.getElementById('cCnj').value.trim(), area: document.getElementById('cArea').value, classe: document.getElementById('cClasse').value, partes: document.getElementById('cPartes').value.trim(), prioridade: document.getElementById('cPrioridade').value, fase: document.getElementById('cFase').value, sigilo: document.getElementById('cSigilo').value };
+      if (id) { const i=db.autos.findIndex(x=>x.id===id); if(i!==-1){db.autos[i]={...db.autos[i],...data};db.autos[i].movs.unshift({at:nowBr(),autor:`${activeUser.name} (${activeUser.role})`,texto:'Dados atualizados.'});} }
+      else db.autos.unshift({ id:'p_'+Date.now(), ...data, assinatura:'', movs:[{at:nowBr(),autor:`${activeUser.name} (${activeUser.role})`,texto:'Autos autuados.'}] });
+      resetCaseForm(); saveDb(); switchTab('consulta'); notify('Salvo.');
+    });
+
+    function addBatchDemo(){const b=db.autos.length+1;for(let i=0;i<10;i++){db.autos.unshift({id:'pb_'+Date.now()+'_'+i,cnj:`500${String(b+i).padStart(4,'0')}-88.2026.8.13.0499`,area:['Cível','Criminal','Família','Fazenda Pública'][i%4],classe:'Procedimento Comum Cível',partes:`Parte ${b+i} x Réu Regional`,prioridade:'Normal',fase:'Concluso para Despacho',sigilo:'Não',assinatura:'',movs:[{at:nowBr(),autor:activeUser.name,texto:'Lote demo.'}]});}saveDb();notify('+10 processos.');}
+
+    function renderWarrants() {
+      const judge = isJudge();
+      document.getElementById('warrantsTable').innerHTML = db.warrants.map(w => `
+        <tr>
+          <td><strong>${w.cnj}</strong></td><td>${w.pessoa}<br><small style="color:var(--muted)">${w.obs||''}</small></td>
+          <td><span class="tag tag-err">${w.tipo}</span></td><td><span class="tag ${w.status==='Cumprido'?'tag-ok':'tag-warn'}">${w.status}</span></td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm ${judge?'btn-gold':''}" onclick="actSignWarrant('${w.id}')">${judge?'Assinar':'Pedir Assinatura'}</button>
+            <button class="btn btn-sm" onclick="editWarrant('${w.id}')">Editar</button>
+            ${judge?`<button class="btn btn-sm btn-danger" onclick="delWarrant('${w.id}')">Excluir</button>`:''}
+          </td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('warrantForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('wId').value;
+      const status = isJudge() ? document.getElementById('wStatus').value : 'Aguardando Assinatura';
+      const item = { cnj: document.getElementById('wCnj').value.trim(), pessoa: document.getElementById('wPessoa').value.trim(), tipo: document.getElementById('wTipo').value, status, obs: document.getElementById('wObs').value.trim() };
+      if (id) { const i=db.warrants.findIndex(x=>x.id===id); if(i!==-1) db.warrants[i]={id,...item}; }
+      else {
+        const created = { id:'w_'+Date.now(), ...item };
+        db.warrants.unshift(created);
+        if (!isJudge()) createRequest('ASSINAR_MANDADO', created.id, `${created.cnj} • ${created.pessoa}`, 'Mandado inserido para assinatura do Juiz.');
+      }
+      resetWarrant(); saveDb(); notify(isJudge()?'Mandado salvo.':'Enviado para assinatura do Juiz.');
+    });
+    function actSignWarrant(id){const w=db.warrants.find(x=>x.id===id);if(!w)return;if(isJudge()){w.status='Assinado / Em Aberto';saveDb();notify('Mandado assinado.');}else createRequest('ASSINAR_MANDADO',w.id,`${w.cnj} • ${w.pessoa}`,'Solicitação de assinatura de mandado.');}
+    function editWarrant(id){const w=db.warrants.find(x=>x.id===id);if(!w)return;document.getElementById('wId').value=w.id;document.getElementById('wCnj').value=w.cnj;document.getElementById('wPessoa').value=w.pessoa;document.getElementById('wTipo').value=w.tipo;document.getElementById('wStatus').value=w.status;document.getElementById('wObs').value=w.obs;}
+    function delWarrant(id){if(!isJudge())return;if(!confirm('Excluir mandado?'))return;db.warrants=db.warrants.filter(x=>x.id!==id);saveDb();}
+    function resetWarrant(){document.getElementById('warrantForm').reset();document.getElementById('wId').value='';}
+
+    function renderAudiencias(){const f=document.getElementById('audFilter').value;const list=db.audiencias.filter(a=>!f||a.status===f||a.modo===f);document.getElementById('audTable').innerHTML=list.map(a=>`<tr><td><strong>${a.cnj}</strong></td><td>${a.data}</td><td><span class="tag">${a.modo}</span></td><td><span class="tag ${a.status==='Feita'?'tag-ok':'tag-gold'}">${a.status}</span></td><td style="white-space:nowrap;"><button class="btn btn-sm btn-primary" onclick="selectRoom('${a.id}')">Sala</button><button class="btn btn-sm" onclick="editAud('${a.id}')">Editar</button><button class="btn btn-sm btn-danger" onclick="delAud('${a.id}')">Excluir</button></td></tr>`).join('');renderRoom();}
+    document.getElementById('audForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('aId').value;const item={cnj:document.getElementById('aCnj').value.trim(),data:document.getElementById('aData').value.trim(),modo:document.getElementById('aModo').value,status:document.getElementById('aStatus').value,link:document.getElementById('aLink').value.trim()};if(id){const i=db.audiencias.findIndex(x=>x.id===id);if(i!==-1)db.audiencias[i]={...db.audiencias[i],...item};}else{const c={id:'a_'+Date.now(),...item,callActive:false,chat:[]};db.audiencias.unshift(c);selectedAudId=c.id;}resetAud();saveDb();notify('Audiência salva.');});
+    function editAud(id){const a=db.audiencias.find(x=>x.id===id);if(!a)return;document.getElementById('aId').value=a.id;document.getElementById('aCnj').value=a.cnj;document.getElementById('aData').value=a.data;document.getElementById('aModo').value=a.modo;document.getElementById('aStatus').value=a.status;document.getElementById('aLink').value=a.link||'';}
+    function delAud(id){if(!confirm('Excluir audiência?'))return;db.audiencias=db.audiencias.filter(x=>x.id!==id);if(selectedAudId===id)selectedAudId=db.audiencias[0]?.id||null;saveDb();}
+    function resetAud(){document.getElementById('audForm').reset();document.getElementById('aId').value='';}
+    function selectRoom(id){selectedAudId=id;renderRoom();notify('Sala aberta.');}
+    function renderRoom(){const a=db.audiencias.find(x=>x.id===selectedAudId);if(!a)return;document.getElementById('roomTitle').textContent=`Sala de Audiência • ${a.cnj}`;document.getElementById('roomBadge').textContent=`${a.modo} • ${a.status}`;document.getElementById('roomCnj').textContent=`CNJ ${a.cnj} — ${a.data}`;document.getElementById('roomLinkText').textContent=a.link?`Link: ${a.link}`:'Sem link externo.';document.getElementById('callState').textContent=a.callActive?'Videochamada: Em transmissão (simulada)':'Videochamada: Desconectada';document.getElementById('chatMsgs').innerHTML=a.chat.map(m=>`<div class="msg"><strong>${m.autor}:</strong> ${m.texto}</div>`).join('')||'<div class="msg">Sem mensagens.</div>';}
+    function openExternalLink(){const a=db.audiencias.find(x=>x.id===selectedAudId);if(!a||!a.link)return notify('Sem link configurado.');window.open(a.link,'_blank','noopener');}
+    function toggleCall(){const a=db.audiencias.find(x=>x.id===selectedAudId);if(!a)return;a.callActive=!a.callActive;a.status='Em andamento';a.chat.push({autor:activeUser.name,texto:a.callActive?'Iniciou videochamada.':'Encerrou videochamada.'});saveDb();}
+    function markAudDone(){const a=db.audiencias.find(x=>x.id===selectedAudId);if(!a)return;a.status='Feita';a.callActive=false;a.chat.push({autor:activeUser.name,texto:'Audiência encerrada como Feita.'});saveDb();}
+    function generateAtaFromRoom(){const a=db.audiencias.find(x=>x.id===selectedAudId);if(!a)return;const r=a.chat.map(m=>`${m.autor}: ${m.texto}`).join('\n');db.docs.unshift({id:'doc_'+Date.now(),cnj:a.cnj,tipo:'Ata de Audiência',autor:`${activeUser.name} (${activeUser.role})`,status:'Aguardando Juiz',texto:`Ata (${a.data})\n\n${r}`});saveDb();switchTab('documentos');notify('Ata enviada para Documentos.');}
+    function sendChat(e){e.preventDefault();const inp=document.getElementById('chatInput');const txt=inp.value.trim();const a=db.audiencias.find(x=>x.id===selectedAudId);if(!txt||!a)return;a.chat.push({autor:`${activeUser.name} (${activeUser.role})`,texto:txt});inp.value='';saveDb();}
+
+    function renderDiligencias(){document.getElementById('dilTable').innerHTML=db.diligencias.map(d=>`<tr><td><strong>${d.cnj}</strong></td><td>${d.tipo}</td><td>${d.oficial}</td><td><span class="tag ${d.status==='Cumprida'?'tag-ok':'tag-warn'}">${d.status}</span></td><td><button class="btn btn-sm" onclick="toggleDil('${d.id}')">Cumprir</button></td></tr>`).join('');}
+    document.getElementById('dilForm').addEventListener('submit',e=>{e.preventDefault();db.diligencias.unshift({id:'d_'+Date.now(),cnj:document.getElementById('dCnj').value.trim(),tipo:document.getElementById('dTipo').value,oficial:document.getElementById('dOficial').value.trim(),status:document.getElementById('dStatus').value});e.target.reset();saveDb();notify('Diligência registrada.');});
+    function toggleDil(id){const d=db.diligencias.find(x=>x.id===id);if(!d)return;d.status='Cumprida';saveDb();}
+
+    function renderDocs(){document.getElementById('docTable').innerHTML=db.docs.map(d=>`<tr><td><strong>${d.cnj}</strong></td><td>${d.tipo}</td><td>${d.autor} • <span class="tag ${d.status.includes('Assinado')?'tag-ok':'tag-gold'}">${d.status}</span></td><td style="white-space:nowrap;"><button class="btn btn-sm" onclick="viewDoc('${d.id}')">Ler</button>${(isJudge()||(isClerk()&&d.tipo==='Certidão Cartorária'))?`<button class="btn btn-sm btn-gold" onclick="signDoc('${d.id}')">Assinar</button>`:''}<button class="btn btn-sm" onclick="dlDoc('${d.id}')">.TXT</button></td></tr>`).join('');}
+    document.getElementById('docForm').addEventListener('submit',e=>{e.preventDefault();const tipo=document.getElementById('docTipo').value;const canSign=isJudge()||(isClerk()&&tipo==='Certidão Cartorária');db.docs.unshift({id:'doc_'+Date.now(),cnj:document.getElementById('docCnj').value.trim(),tipo,autor:`${activeUser.name} (${activeUser.role})`,status:canSign?'Assinado':'Aguardando Juiz',texto:document.getElementById('docTexto').value.trim()});e.target.reset();saveDb();notify(canSign?'Documento assinado.':'Minuta salva para assinatura do Juiz.');});
+    function signDoc(id){const d=db.docs.find(x=>x.id===id);if(!d)return;d.status=`Assinado por ${activeUser.name}`;saveDb();notify('Documento assinado.');}
+    function viewDoc(id){const d=db.docs.find(x=>x.id===id);if(!d)return;document.getElementById('modalTitle').textContent=`${d.tipo} • ${d.cnj}`;document.getElementById('modalContent').innerHTML=`<p><strong>Registro:</strong> ${d.autor} • ${d.status}</p><pre style="white-space:pre-wrap;background:#f8fafc;padding:12px;border:1px solid #cbd8e3;border-radius:4px;">${d.texto}</pre>`;document.getElementById('modalBackdrop').classList.add('open');}
+    function dlDoc(id){const d=db.docs.find(x=>x.id===id);if(!d)return;const b=new Blob([`${d.tipo} - ${d.cnj}\n${d.autor}\n\n${d.texto}`],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`${d.cnj}.txt`;a.click();URL.revokeObjectURL(u);}
+
+    function openAutos(id){const a=db.autos.find(x=>x.id===id);if(!a)return;document.getElementById('modalTitle').textContent=`Autos • ${a.cnj}`;document.getElementById('modalContent').innerHTML=`<p><strong>Área:</strong> ${a.area} | <strong>Classe:</strong> ${a.classe}</p><p><strong>Partes:</strong> ${a.partes}</p><p><strong>Situação:</strong> ${a.fase} ${a.assinatura?`• <strong>Assinado:</strong> ${a.assinatura}`:''}</p><ul class="mov-list">${a.movs.map(m=>`<li><div>${m.texto}</div><div class="mov-meta">${m.at} — ${m.autor}</div></li>`).join('')}</ul>`;document.getElementById('modalBackdrop').classList.add('open');}
+    function closeModal(){document.getElementById('modalBackdrop').classList.remove('open');}
+    function restoreDemo(){if(!confirm('Restaurar base inicial?'))return;db=buildSeed();page=1;selectedAudId=db.audiencias[0]?.id||null;saveDb();notify('Base restaurada.');}
+    function exportJson(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='foro-regional-mg-sistema2.json';a.click();URL.revokeObjectURL(u);}
+    function importJson(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(p.autos&&p.audiencias&&p.warrants){db=p;if(!db.requests)db.requests=[];saveDb();notify('Backup importado.');}else notify('JSON inválido.');}catch{notify('Erro ao ler JSON.');}};r.readAsText(f);ev.target.value='';}
+
+    ['fQuery','fArea','fFase','fSigilo'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{page=1;renderAutos();});document.getElementById(id).addEventListener('change',()=>{page=1;renderAutos();});});
+    function renderAll(){renderRoleBanner();renderStats();renderRequests();renderAutos();renderWarrants();renderAudiencias();renderDiligencias();renderDocs();}
+
+    const saved=sessionStorage.getItem('tjmg_s2_session');
+    if(saved){try{enterApp(JSON.parse(saved));}catch{}}
+  </script>
+</body>
+</html>
